@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presbyterian Emmanuel Academy</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary-blue: #0047AB;
+      --primary-red: #e60000;
+      --primary-yellow: #ffcc00;
+      --primary-white: #ffffff;
+      --primary-black: #000000;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--primary-white);
+      color: var(--primary-black);
+    }
+    body.dark-mode {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    header, nav, section {
+      transition: background 0.3s, color 0.3s;
+    }
+    .dark-mode header, .dark-mode nav, .dark-mode section {
+      background-color: #1e1e1e !important;
+      color: #e0e0e0 !important;
+    }
+    .dark-mode .cta button {
+      border: 1px solid #fff;
+    }
+    .dark-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 9999;
+    }
+    .dark-toggle button {
+      padding: 5px 10px;
+      background: var(--primary-black);
+      color: var(--primary-yellow);
+      font-weight: bold;
+      border: 2px solid var(--primary-yellow);
+      cursor: pointer;
+    }
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    nav li {
+      margin: 10px;
+      position: relative;
+    }
+    nav a {
+      color: var(--primary-white);
+      text-decoration: none;
+      font-weight: bold;
+      padding: 8px 12px;
+      display: block;
+    }
+    nav li:hover > ul {
+      display: block;
+    }
+    nav li ul {
+      display: none;
+      position: absolute;
+      background: var(--primary-blue);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      top: 100%;
+      left: 0;
+      min-width: 180px;
+      z-index: 1000;
+    }
+    nav li ul li {
+      margin: 0;
+    }
+    nav li ul li a {
+      padding: 10px;
+      border-top: 1px solid var(--primary-white);
+    }
+    @media (max-width: 768px) {
+      nav ul {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+    .hero-slider {
+      width: 100%;
+      height: 300px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-slider img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .cta {
+      background: var(--primary-red);
+      text-align: center;
+      padding: 20px;
+    }
+    .cta button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-weight: bold;
+      border: none;
+    }
+    .cta .apply { background: var(--primary-yellow); color: var(--primary-black); }
+    .cta .info { background: var(--primary-blue); color: var(--primary-white); }
+    .cta .visit { background: var(--primary-black); color: var(--primary-white); }
+    .grid-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+    .grid-box {
+      background: var(--primary-yellow);
+      color: var(--primary-black);
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    #contact-info {
+      display: none;
+      padding: 20px;
+      background: var(--primary-white);
+      color: var(--primary-black);
+    }
+    #contact-info.active {
+      display: block;
+    }
+    .form-field {
+      margin-bottom: 15px;
+    }
+    .form-field label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .form-field input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dark-toggle">
+    <button onclick="toggleDarkMode()">Toggle Dark Mode</button>
+  </div>
+  <header style="display: flex; align-items: center; padding: 10px 20px; background: var(--primary-white);">
+    <img src="PCEA%20SCHOOL%20PIC%203.jpg" alt="Logo" style="height: 80px; margin-right: 20px;" />
+    <h1>Presbyterian Emmanuel Academy</h1>
+  </header>
+  <nav style="background: var(--primary-blue); padding: 10px;">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li>
+        <a href="#values">About Us</a>
+        <ul>
+          <li><a href="#values">Values</a></li>
+          <li><a href="#activities">Activities</a></li>
+        </ul>
+      </li>
+      <li><a href="#apply">Apply</a></li>
+      <li>
+        <a href="#">Login</a>
+        <ul>
+          <li><a href="#student-login">Student Login</a></li>
+          <li><a href="#teacher-login">Teacher Login</a></li>
+        </ul>
+      </li>
+      <li><a href="#" onclick="showContactInfo()">Contact Us</a></li>
+    </ul>
+  </nav>
+  <section class="hero-slider">
+    <img src="PCEA%20SCHOOL%20PIC%202.jpg" alt="Slider 1">
+  </section>
+  <section class="cta">
+    <button class="apply">Apply Now</button>
+    <button class="info">Request Info</button>
+    <button class="visit">Visit Us</button>
+  </section>
+  <section id="overview" style="padding: 20px; background: var(--primary-yellow);">
+    <h2>School Overview</h2>
+    <p>Presbyterian Emmanuel Academy is committed to academic excellence, spiritual growth, and holistic development of every learner.</p>
+  </section>
+  <section id="values" style="background: var(--primary-red);">
+    <h2 style="text-align:center; color: var(--primary-white);">Our Values</h2>
+    <div class="grid-section">
+      <div class="grid-box">Integrity</div>
+      <div class="grid-box">Discipline</div>
+      <div class="grid-box">Creativity</div>
+      <div class="grid-box">Spiritual Growth</div>
+    </div>
+  </section>
+  <section id="activities" style="background: var(--primary-blue); color: var(--primary-white);">
+    <h2 style="text-align:center;">Activities</h2>
+    <div class="grid-section">
+      <div class="grid-box">Debate Club</div>
+      <div class="grid-box">Science Congress</div>
+      <div class="grid-box">Sports & Games</div>
+      <div class="grid-box">Music & Drama</div>
+    </div>
+  </section>
+  <section id="student-login" style="padding: 20px;">
+    <h2>Student Login</h2>
+    <div class="form-field">
+      <label for="student-name">Full Name</label>
+      <input type="text" id="student-name" placeholder="Enter your full name" />
+    </div>
+    <div class="form-field">
+      <label for="admission-number">Admission Number</label>
+      <input type="text" id="admission-number" placeholder="Enter admission number" />
+    </div>
+    <div class="form-field">
+      <label for="parent-email">Parent's Email</label>
+      <input type="email" id="parent-email" placeholder="Enter parent's email" />
+    </div>
+  </section>
+  <section id="teacher-login" style="padding: 20px;">
+    <h2>Teacher Login</h2>
+    <div class="form-field">
+      <label for="teacher-name">Full Name</label>
+      <input type="text" id="teacher-name" placeholder="Enter your full name" />
+    </div>
+    <div class="form-field">
+      <label for="teacher-number">Teacher Number</label>
+      <input type="text" id="teacher-number" placeholder="Enter teacher number" />
+    </div>
+  </section>
+  <section id="contact-info">
+    <h2>Contact Information</h2>
+    <p><strong>Phone:</strong> 0743655676 / 0748971052</p>
+    <p><strong>Email:</strong> pceaemmanuelacademy46@gmail.com</p>
+    <p><strong>Address:</strong> P.O.Box 803-00518, Kayole, Nairobi</p>
+    <iframe
+      src="https://www.google.com/maps?q=Kayole+Nairobi&output=embed"
+      width="100%"
+      height="300"
+      style="border:0;"
+      allowfullscreen=""
+      loading="lazy"></iframe>
+  </section>
+  <script>
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+    function showContactInfo() {
+      document.getElementById('contact-info').classList.toggle('active');
+    }
+  </script>
+</body>
+</html>
